@@ -1,9 +1,50 @@
+---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
+kind: ClusterRole
 metadata:
-  name: vibe-reader
-  namespace: edo
+  name: manager-role
 rules:
-- apiGroups: [ "webapp.my.vibe" ]
-  resources: [ "vibes" ]
-  verbs: [ "get", "list", "watch" ]
+- apiGroups:
+  - ""
+  resources:
+  - services
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - webapp.my.vibe
+  resources:
+  - vibes
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - webapp.my.vibe
+  resources:
+  - vibes/status
+  verbs:
+  - get
+  - patch
+  - update
