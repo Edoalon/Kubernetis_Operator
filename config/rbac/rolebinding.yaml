@@ -1,0 +1,12 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: vibe-reader-binding
+  namespace: edo
+subjects:
+- kind: User
+  name: edo
+roleRef:
+  kind: Role
+  name: vibe-reader
+  apiGroup: rbac.authorization.k8s.io

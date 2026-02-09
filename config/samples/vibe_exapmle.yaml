@@ -1,0 +1,7 @@
+apiVersion: webapp.my.vibe/v1
+kind: Vibe
+metadata:
+  name: weekend-vibe
+spec:
+  mood: "Chill"
+  intensity: 2

@@ -1,28 +1,11 @@
-/*
-Copyright 2026.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
-
 package v1
 
 import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime" // הוספתי את זה כי זה קריטי לפונקציות למטה
 )
 
-// EDIT THIS FILE!  THIS IS SCAFFOLDING FOR YOU TO OWN!
-// NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
-
+// +kubebuilder:object:generate=true
 // VibeSpec defines the desired state of Vibe
 type VibeSpec struct {
 	// המצב רוח שבו אנחנו רוצים שהקלאסטר יהיה (למשל Party או Chill)
@@ -31,23 +14,10 @@ type VibeSpec struct {
 	// עוצמת הווייב - מספר בין 1 ל-10
 	Intensity int32 `json:"intensity"`
 }
+
+// +kubebuilder:object:generate=true
 // VibeStatus defines the observed state of Vibe.
 type VibeStatus struct {
-	// INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
-
-	// For Kubernetes API conventions, see:
-	// https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/api-conventions.md#typical-status-properties
-
-	// conditions represent the current state of the Vibe resource.
-	// Each condition has a unique type and reflects the status of a specific aspect of the resource.
-	//
-	// Standard condition types include:
-	// - "Available": the resource is fully functional
-	// - "Progressing": the resource is being created or updated
-	// - "Degraded": the resource failed to reach or maintain its desired state
-	//
-	// The status of each condition is one of True, False, or Unknown.
 	// +listType=map
 	// +listMapKey=type
 	// +optional
@@ -59,19 +29,11 @@ type VibeStatus struct {
 
 // Vibe is the Schema for the vibes API
 type Vibe struct {
-	metav1.TypeMeta `json:",inline"`
+	metav1.TypeMeta   `json:",inline"`
+	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	// metadata is a standard object metadata
-	// +optional
-	metav1.ObjectMeta `json:"metadata,omitzero"`
-
-	// spec defines the desired state of Vibe
-	// +required
-	Spec VibeSpec `json:"spec"`
-
-	// status defines the observed state of Vibe
-	// +optional
-	Status VibeStatus `json:"status,omitzero"`
+	Spec   VibeSpec   `json:"spec"`
+	Status VibeStatus `json:"status,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -79,10 +41,85 @@ type Vibe struct {
 // VibeList contains a list of Vibe
 type VibeList struct {
 	metav1.TypeMeta `json:",inline"`
-	metav1.ListMeta `json:"metadata,omitzero"`
+	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []Vibe `json:"items"`
 }
 
 func init() {
 	SchemeBuilder.Register(&Vibe{}, &VibeList{})
+}
+
+// =================================================================
+// חלק זה הוסף ידנית כדי לעקוף את הצורך ב-make generate
+// =================================================================
+
+// DeepCopyInto מעתיק את כל השדות מ-in ל-out
+func (in *Vibe) DeepCopyInto(out *Vibe) {
+	*out = *in
+	out.TypeMeta = in.TypeMeta
+	in.ObjectMeta.DeepCopyInto(&out.ObjectMeta)
+	out.Spec = in.Spec
+	in.Status.DeepCopyInto(&out.Status)
+}
+
+// DeepCopy יוצר עותק חדש של Vibe
+func (in *Vibe) DeepCopy() *Vibe {
+	if in == nil {
+		return nil
+	}
+	out := new(Vibe)
+	in.DeepCopyInto(out)
+	return out
+}
+
+// DeepCopyObject הוא המימוש ש-Kubernetes דורש
+func (in *Vibe) DeepCopyObject() runtime.Object {
+	if c := in.DeepCopy(); c != nil {
+		return c
+	}
+	return nil
+}
+
+// DeepCopyInto מעתיק רשימה
+func (in *VibeList) DeepCopyInto(out *VibeList) {
+	*out = *in
+	out.TypeMeta = in.TypeMeta
+	in.ListMeta.DeepCopyInto(&out.ListMeta)
+	if in.Items != nil {
+		in, out := &in.Items, &out.Items
+		*out = make([]Vibe, len(*in))
+		for i := range *in {
+			(*in)[i].DeepCopyInto(&(*out)[i])
+		}
+	}
+}
+
+// DeepCopy יוצר עותק חדש של רשימה
+func (in *VibeList) DeepCopy() *VibeList {
+	if in == nil {
+		return nil
+	}
+	out := new(VibeList)
+	in.DeepCopyInto(out)
+	return out
+}
+
+// DeepCopyObject לרשימה
+func (in *VibeList) DeepCopyObject() runtime.Object {
+	if c := in.DeepCopy(); c != nil {
+		return c
+	}
+	return nil
+}
+
+// DeepCopyInto לסטטוס (חשוב בגלל ה-Slice של Conditions)
+func (in *VibeStatus) DeepCopyInto(out *VibeStatus) {
+	*out = *in
+	if in.Conditions != nil {
+		in, out := &in.Conditions, &out.Conditions
+		*out = make([]metav1.Condition, len(*in))
+		for i := range *in {
+			(*in)[i].DeepCopyInto(&(*out)[i])
+		}
+	}
 }
